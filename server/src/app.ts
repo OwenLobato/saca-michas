@@ -1,20 +1,26 @@
-import express, { Application, Request, Response } from "express";
+import express, { type Application, type Request, type Response } from "express";
+import cors from 'cors';
+import { env } from "./config/env.ts";
 
-const app: Application = express();
-const port = 3000; // The port your express server will be running on.
+/** Builds and configures the Express application (without starting the server). */
+export const createApp = (): Application => {
+  const app = express();
 
-// Enable URL-encoded form data parsing
-app.use(express.urlencoded({ extended: true }));
+  app.use(cors({ origin: env.CLIENT_URL, credentials: true }));
+  app.use(express.json());
+  app.use(express.urlencoded({ extended: true }));
 
-// Middleware to parse JSON bodies
-app.use(express.json());
 
-// Basic route
-app.get("/", (req: Request, res: Response) => {
-  res.send("Hello, TypeScript + Express!");
-});
+  // Health check
+  app.get('/health', (_req, res) => {
+    res.json({ success: true, message: 'ok' });
+  });
 
-// Start the server
-app.listen(port, () => {
-  console.log(`Server is running on http://localhost:${port}`);
-});
+  // API routes
+  // app.use('/api/v1', apiLimiter, apiRouter);
+  app.get("/", (req: Request, res: Response) => {
+    res.send("Hello, TypeScript + Express!");
+  });
+
+  return app;
+};
